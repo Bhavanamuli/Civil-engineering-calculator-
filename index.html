@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivilCalc — Civil Engineering Calculator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">C</span>CivilCalc</a>
+  <span class="top-note">QUANTITY ESTIMATION TOOLKIT</span>
+</header>
+<main class="layout">
+  <section class="hero">
+    <div class="eyebrow"><span class="dot"></span> FIELD & PROJECT CALCULATOR</div>
+    <h1>Build smarter.<br><span>Calculate accurately.</span></h1>
+    <p>Quick preliminary estimates for everyday civil engineering work — all in one place.</p>
+    <div class="hero-tags"><span>Metric-first</span><span>Python-powered</span><span>No JavaScript</span></div>
+  </section>
+  <section class="workspace">
+    <nav class="tabs" aria-label="Calculator categories">
+      {% for key, label in [('concrete','Concrete'),('brickwork','Brickwork'),('plaster','Plastering'),('steel','Steel weight'),('converter','Converter')] %}
+      <a class="tab {% if calculator == key %}active{% endif %}" href="{{ url_for('index', calculator=key) }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="calculator-card">
+      <div class="card-heading">
+        <div><p class="section-kicker">CIVIL ENGINEERING TOOL</p>
+        <h2>{% if calculator == 'concrete' %}Concrete calculator{% elif calculator == 'brickwork' %}Brickwork calculator{% elif calculator == 'plaster' %}Plastering calculator{% elif calculator == 'steel' %}Steel weight calculator{% else %}Unit converter{% endif %}</h2>
+        <p class="muted">Enter your measurements and submit to calculate using Python.</p></div>
+        <div class="heading-icon">▦</div>
+      </div>
+
+      <form method="post" action="{{ url_for('index') }}">
+        <input type="hidden" name="calculator" value="{{ calculator }}">
+        <div class="fields">
+        {% if calculator == 'concrete' %}
+          <div class="field"><label for="length">Length (m)</label><input id="length" name="length" type="number" min="0.001" step="any" value="{{ request.form.get('length','5') }}" required></div>
+          <div class="field"><label for="width">Width (m)</label><input id="width" name="width" type="number" min="0.001" step="any" value="{{ request.form.get('width','4') }}" required></div>
+          <div class="field"><label for="depth">Thickness / depth (m)</label><input id="depth" name="depth" type="number" min="0.001" step="any" value="{{ request.form.get('depth','0.15') }}" required></div>
+          <div class="field"><label for="ratio">Nominal mix ratio</label><select id="ratio" name="ratio">{% for x in ['1:1.5:3','1:2:4','1:3:6'] %}<option {% if request.form.get('ratio','1:2:4') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="waste">Wastage (%)</label><input id="waste" name="waste" type="number" min="0" max="100" step="any" value="{{ request.form.get('waste','5') }}" required></div>
+        {% elif calculator == 'brickwork' %}
+          <div class="field"><label for="length">Wall length (m)</label><input id="length" name="length" type="number" min="0.001" step="any" value="{{ request.form.get('length','5') }}" required></div>
+          <div class="field"><label for="height">Wall height (m)</label><input id="height" name="height" type="number" min="0.001" step="any" value="{{ request.form.get('height','3') }}" required></div>
+          <div class="field"><label for="thickness">Wall thickness</label><select id="thickness" name="thickness">{% for x,label in [('0.115','Half brick — 0.115 m'),('0.23','One brick — 0.23 m'),('0.345','One-and-a-half — 0.345 m')] %}<option value="{{ x }}" {% if request.form.get('thickness','0.23') == x %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="brick_length">Brick module length incl. joint (m)</label><input id="brick_length" name="brick_length" type="number" min="0.001" step="any" value="{{ request.form.get('brick_length','0.20') }}" required></div>
+          <div class="field"><label for="brick_height">Brick module height incl. joint (m)</label><input id="brick_height" name="brick_height" type="number" min="0.001" step="any" value="{{ request.form.get('brick_height','0.10') }}" required></div>
+          <div class="field"><label for="waste">Wastage (%)</label><input id="waste" name="waste" type="number" min="0" max="100" step="any" value="{{ request.form.get('waste','5') }}" required></div>
+        {% elif calculator == 'plaster' %}
+          <div class="field"><label for="length">Wall length (m)</label><input id="length" name="length" type="number" min="0.001" step="any" value="{{ request.form.get('length','5') }}" required></div>
+          <div class="field"><label for="height">Wall height (m)</label><input id="height" name="height" type="number" min="0.001" step="any" value="{{ request.form.get('height','3') }}" required></div>
+          <div class="field"><label for="sides">Number of sides</label><select id="sides" name="sides"><option value="1" {% if request.form.get('sides','2') == '1' %}selected{% endif %}>One side</option><option value="2" {% if request.form.get('sides','2') == '2' %}selected{% endif %}>Both sides</option></select></div>
+          <div class="field"><label for="plaster_thickness">Plaster thickness (mm)</label><input id="plaster_thickness" name="plaster_thickness" type="number" min="0.001" max="50" step="any" value="{{ request.form.get('plaster_thickness','12') }}" required></div>
+          <div class="field"><label for="ratio">Cement:sand ratio</label><select id="ratio" name="ratio">{% for x in ['1:3','1:4','1:5','1:6'] %}<option {% if request.form.get('ratio','1:4') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+        {% elif calculator == 'steel' %}
+          <div class="field"><label for="diameter">Bar diameter (mm)</label><input id="diameter" name="diameter" type="number" min="0.001" max="100" step="any" value="{{ request.form.get('diameter','12') }}" required></div>
+          <div class="field"><label for="length">Length per bar (m)</label><input id="length" name="length" type="number" min="0.001" step="any" value="{{ request.form.get('length','12') }}" required></div>
+          <div class="field"><label for="quantity">Number of bars</label><input id="quantity" name="quantity" type="number" min="1" step="1" value="{{ request.form.get('quantity','10') }}" required></div>
+          <div class="field"><label for="waste">Wastage (%)</label><input id="waste" name="waste" type="number" min="0" max="100" step="any" value="{{ request.form.get('waste','3') }}" required></div>
+        {% else %}
+          <div class="field"><label for="category">Measurement type</label><select id="category" name="category">{% for x,label in [('length','Length'),('area','Area'),('volume','Volume')] %}<option value="{{ x }}" {% if request.form.get('category','length') == x %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><small>Available units are listed below for each category.</small></div>
+          <div class="field"><label for="value">Value to convert</label><input id="value" name="value" type="number" min="0" step="any" value="{{ request.form.get('value','1') }}" required></div>
+          <div class="field"><label for="source">From unit</label><select id="source" name="source">{% for x in ['m','mm','cm','ft','in'] %}<option {% if request.form.get('source','m') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select><small>Length: m, mm, cm, ft, in. Area/volume: use corresponding squared/cubed units listed in the README.</small></div>
+          <div class="field"><label for="target">To unit</label><select id="target" name="target">{% for x in ['m','mm','cm','ft','in'] %}<option {% if request.form.get('target','ft') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+        {% endif %}
+        </div>
+        <div class="form-actions"><button class="primary-btn" type="submit">Calculate results <span>→</span></button><a class="reset-btn" href="{{ url_for('index', calculator=calculator) }}">Reset</a></div>
+      </form>
+
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      {% if result %}
+      <section class="results" aria-live="polite"><h3>{{ result.title }}</h3><div class="result-grid">
+      {% for label,value,unit in result.items %}<div class="result-item"><div class="label">{{ label }}</div><div class="value">{{ value }}<span class="unit">{{ unit }}</span></div></div>{% endfor %}
+      </div><p class="result-note">{{ result.note }}</p></section>
+      {% else %}
+      <div class="results"><div class="result-placeholder"><span class="placeholder-icon">↗</span><div><strong>Your results will appear here</strong><p>Submit the form to calculate with Python.</p></div></div></div>
+      {% endif %}
+    </div>
+    <p class="disclaimer"><strong>Important:</strong> Preliminary quantity estimates only. Confirm assumptions, local standards, specifications and measurements before construction.</p>
+  </section>
+</main>
+<footer><span>© 2026 CivilCalc</span><span>HTML + CSS + Python Flask — no JavaScript</span></footer>
+</body></html>
